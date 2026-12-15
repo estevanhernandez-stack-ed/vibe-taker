@@ -176,7 +176,7 @@ Walk `dependencies`. For each, check the known list:
 | `playwright` | "Uses Playwright — first-run downloads browser binaries (~300 MB)." |
 | `tensorflow` / `torch` / `pytorch` | "Uses ML framework — GPU optional; CPU fallback can be slow on large inputs." |
 | Contains `aws` | "Cloud SDK — check default region behavior; `AWS_REGION` env var typically required." |
-| Contains `gcp` / `google-cloud-` | "Cloud SDK — service-account credentials typically required (`GOOGLE_APPLICATION_CREDENTIALS`)." |
+| Contains `gcp` / `google-cloud-` | "Cloud SDK — service-account credentials typically required; the SDK finds the key file through an env var." |
 | Contains `azure` | "Cloud SDK — check default Azure region/subscription resolution." |
 | `selenium` | "Uses Selenium — needs a separate WebDriver binary on PATH." |
 | `ffmpeg-python` / `imageio-ffmpeg` | "Wraps `ffmpeg` — system binary required (not pulled by pip)." |

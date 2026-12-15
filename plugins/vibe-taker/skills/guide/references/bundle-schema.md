@@ -71,7 +71,7 @@ This reference is the readable companion to the two JSON Schemas:
 ### Env-var shape
 
 ```json
-{ "name": "OPENAI_API_KEY", "load_bearing": true, "description": "API key for the bg-removal model" }
+{ "name": "BG_REMOVAL_MODEL_URL", "load_bearing": true, "description": "Endpoint of the bg-removal model" }
 ```
 
 `load_bearing: true` means the feature won't function without this env var. Plant-time prompts the user to provide if missing in target.
