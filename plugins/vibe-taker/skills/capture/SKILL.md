@@ -124,15 +124,14 @@ By language and framework:
 - File-write calls with explicit paths: `open(path, "w")`, `Path(path).write_text`, `fs.writeFileSync`.
 - Return values from named main functions when statically inferrable.
 
-**Env vars:** regex-grep across all captured files (not just entry points) for:
+**Env vars:** search all captured files (not just entry points) for reads of a named environment variable. The name is an upper-snake identifier, written as a string literal or as a property name. Count these forms:
 
-- `os.environ\[["']([A-Z_][A-Z0-9_]*)["']\]`
-- `os\.getenv\(["']([A-Z_][A-Z0-9_]*)["']`
-- `process\.env\.([A-Z_][A-Z0-9_]*)`
-- `Deno\.env\.get\(["']([A-Z_][A-Z0-9_]*)["']`
-- `getenv\("([A-Z_][A-Z0-9_]*)"\)` (C-family)
+- **Python:** a subscript on the `environ` mapping of the `os` module, or a call to that module's `getenv` function.
+- **Node:** a property read on the `env` object of `process`.
+- **Deno:** a `get` call on the `env` object of `Deno`.
+- **C-family:** a `getenv` call with a string literal.
 
-Each unique env-var name → an entry in `contract.json.env_vars`. Default `load_bearing: true` when the env var is read **without** a default fallback in the same call (`os.getenv("X", "default")` → `load_bearing: false`); otherwise `true`.
+Each unique env-var name → an entry in `contract.json.env_vars`. Default `load_bearing: true`. Set `load_bearing: false` when the same call passes a default fallback (a second argument to Python's `getenv`, or an `or` / `??` / `||` default beside the read).
 
 ### 2.5 Prompt extraction
 
@@ -177,7 +176,7 @@ Walk `dependencies`. For each, check the known list:
 | `playwright` | "Uses Playwright — first-run downloads browser binaries (~300 MB)." |
 | `tensorflow` / `torch` / `pytorch` | "Uses ML framework — GPU optional; CPU fallback can be slow on large inputs." |
 | Contains `aws` | "Cloud SDK — check default region behavior; `AWS_REGION` env var typically required." |
-| Contains `gcp` / `google-cloud-` | "Cloud SDK — service-account credentials typically required (`GOOGLE_APPLICATION_CREDENTIALS`)." |
+| Contains `gcp` / `google-cloud-` | "Cloud SDK — service-account credentials typically required; the SDK finds the key file through an env var." |
 | Contains `azure` | "Cloud SDK — check default Azure region/subscription resolution." |
 | `selenium` | "Uses Selenium — needs a separate WebDriver binary on PATH." |
 | `ffmpeg-python` / `imageio-ffmpeg` | "Wraps `ffmpeg` — system binary required (not pulled by pip)." |
@@ -197,8 +196,8 @@ For each skipped file, **before discarding**:
 1. Compute basename minus extension; convert to UPPER_SNAKE.
 2. Search the **non-skipped** captured files for:
    - `import` / `require` / `from … import` of the basename.
-   - `dotenv.config()`, `load_dotenv()`, `dotenv.load()` calls.
-   - `os.environ[…]` / `os.getenv(…)` / `process.env.<X>` references whose key matches a pattern derived from the basename or earlier-extracted env vars.
+   - A dotenv load call (the `config` or `load` function of a dotenv package, or Python's `load_dotenv`).
+   - An environment-variable read, in any of the forms listed under **Env vars** in §2.4, whose key matches a pattern derived from the basename or earlier-extracted env vars.
 3. **If a match is found, mark the skipped file as load-bearing.** Add a stub to `contract.json.env_vars`:
    ```json
    { "name": "<INFERRED_NAME>", "load_bearing": true, "description": "Inferred from skipped <repo-relative-path>; provide at plant-time." }
