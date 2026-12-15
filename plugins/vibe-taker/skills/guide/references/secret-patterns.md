@@ -42,7 +42,7 @@ Files that *reference* secrets (read env vars, call dotenv, document expected en
 Examples of files **kept**:
 
 - `.env.example` — explicitly documents shape; matches `.env.*` glob but the `.example` suffix flags it as a template. **Carve-out: any `.env.example` / `.env.template` / `.env.sample` is kept.**
-- `config.py` that calls `os.getenv("OPENAI_API_KEY")` — the *call* is the load-bearing surface; the actual key never appears here.
+- `config.py` that reads an API key from an environment variable — the *read* is the load-bearing surface; the actual key never appears here.
 - `package.json` — even if it's named after `package` it never matches `*credential*`, etc.
 
 ## Carve-outs (kept despite matching)
@@ -65,8 +65,8 @@ When a file is skipped, before discarding it:
 1. **Take the basename minus extension.** `OPENAI_KEY.env` → `OPENAI_KEY`. `secrets/api.json` → `api`. Convert to UPPER_SNAKE.
 2. **Search the rest of the captured tree** (not the skipped file itself) for any of:
    - `import` / `require` / `from … import` of the basename (`from .secrets_loader import api_keys`)
-   - `dotenv.config()` / `load_dotenv()` / `dotenv.load()` calls (which implicitly load `.env*` from cwd)
-   - `os.environ[...]` / `os.getenv(...)` / `process.env.<X>` references whose key matches a pattern derived from the basename or the file's content (when content was readable before the skip).
+   - A dotenv load call: the `config` or `load` function of a dotenv package, or Python's `load_dotenv` (each implicitly loads `.env*` from cwd)
+   - An environment-variable read, in any of the forms the capture SKILL lists under **Env vars** in §2.4, whose key matches a pattern derived from the basename or the file's content (when content was readable before the skip).
 3. **If a match is found, the skipped file is load-bearing.** Add a stub to `contract.json.env_vars`:
    ```json
    { "name": "<INFERRED_NAME>", "load_bearing": true, "description": "Inferred from skipped <path>; provide at plant-time." }
