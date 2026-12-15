@@ -11,6 +11,9 @@ id_rsa
 id_rsa.*
 *credentials*
 *secret*
+# The capture reference lists secret-file patterns and holds no secret.
+# The rule above kept it out of the repo from v0.1.0 to v0.2.1.
+!plugins/vibe-taker/skills/guide/references/secret-patterns.md
 
 # OS / editor noise
 .DS_Store
