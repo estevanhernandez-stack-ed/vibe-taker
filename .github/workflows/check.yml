@@ -15,3 +15,18 @@ jobs:
         with:
           node-version: 20
       - run: node scripts/check-plugin.js
+
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      # jsonschema is required here: without it most of the suite skips and the run stays green.
+      - run: python -m pip install pytest jsonschema
+      - run: python -m pytest -q -rs
