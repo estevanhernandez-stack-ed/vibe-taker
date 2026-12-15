@@ -87,7 +87,7 @@ Run `/vibe-taker:list` to see what's available.
 ```
 
 ```
-[exit 2] Library index missing or corrupt at /Users/este/.vibe-taker/library/index.json.
+[exit 2] Library index missing or corrupt at ~/.vibe-taker/library/index.json.
 Re-capture a feature to rebuild, or restore from backup.
 ```
 
