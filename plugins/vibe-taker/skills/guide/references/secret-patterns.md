@@ -56,7 +56,7 @@ secret-patterns.md       # this file itself
 secrets-loader.{ts,js,py,rs,go}     # documented loader, not the secret
 ```
 
-When in doubt, keep. False negatives (a secret that slips through) are worse than false positives (a documented loader file getting skipped). The carve-out list is conservative.
+When in doubt, skip. False negatives (a secret that slips through) are worse than false positives (a documented loader file getting skipped). The carve-out list is conservative.
 
 ## Load-bearing detection
 
